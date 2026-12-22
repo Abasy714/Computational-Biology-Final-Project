@@ -1,0 +1,17 @@
+# Alleles for docs/examples/pulse_merge.yaml (500 generations; run
+#   evosim demes docs/examples/pulse_merge.yaml --timeline   to see the generations).
+# - "markerA" appears only in population A (generation 10, after the split at
+#   generation 1). It reaches B only through the pulse (generation 351) and
+#   ends up in C through the merger (generation 451).
+# - "adaptive" is a weakly beneficial allele already present in the ancestor.
+alleles:
+  - name: markerA
+    selection: neutral
+    population: A
+    start_generation: 10
+    initial_frequency: 0.4
+  - name: adaptive
+    selection: 0.005
+    population: ancestral
+    start_generation: 0
+    initial_frequency: 0.05

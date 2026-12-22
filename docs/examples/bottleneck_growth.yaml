@@ -1,0 +1,14 @@
+# One population: constant size, a sharp bottleneck, then exponential recovery.
+# Shows constant and exponential epochs (requirement 2).
+description: Bottleneck followed by exponential growth
+time_units: generations
+demes:
+  - name: pop
+    epochs:
+      - start_size: 2000      # ancestral size (before time 300)
+        end_time: 300
+      - start_size: 100       # bottleneck from 300 to 200 generations ago
+        end_time: 200
+      - start_size: 100       # exponential growth 100 -> 5000 up to the present
+        end_size: 5000
+        end_time: 0

@@ -1,0 +1,31 @@
+# Two populations evolve separately after a split 500 generations ago.
+# 150 generations ago a one-off pulse replaces 20% of B with migrants from A.
+# 50 generations ago A and B merge (50/50) into a new population C.
+description: Split, admixture pulse and merger
+time_units: generations
+demes:
+  - name: ancestral
+    epochs:
+      - start_size: 1000
+        end_time: 500
+  - name: A
+    ancestors: [ancestral]
+    epochs:
+      - start_size: 800
+        end_time: 50
+  - name: B
+    ancestors: [ancestral]
+    epochs:
+      - start_size: 400
+        end_time: 50
+  - name: C
+    ancestors: [A, B]
+    proportions: [0.5, 0.5]
+    start_time: 50
+    epochs:
+      - start_size: 1500
+pulses:
+  - sources: [A]
+    dest: B
+    proportions: [0.2]
+    time: 150

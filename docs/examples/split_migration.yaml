@@ -1,0 +1,25 @@
+# An ancestral population splits into A and B 400 generations ago.
+# A stays constant, B grows exponentially, and they exchange migrants
+# continuously (1 in 1000 parents per generation, both directions)
+# during the last 200 generations.
+description: Split into two populations with continuous migration
+time_units: generations
+demes:
+  - name: ancestral
+    epochs:
+      - start_size: 1000
+        end_time: 400
+  - name: A
+    ancestors: [ancestral]
+    epochs:
+      - start_size: 500
+  - name: B
+    ancestors: [ancestral]
+    epochs:
+      - start_size: 200
+        end_size: 2000
+migrations:
+  - demes: [A, B]
+    rate: 1e-3
+    start_time: 200
+    end_time: 0
