@@ -1,0 +1,14 @@
+# Three alleles that start at the same frequency but differ in selection.
+# Expected: beneficial rises; neutral (like the wild type) slowly loses ground
+# to it; deleterious declines fastest.
+# "selection" accepts a number (s) or a preset name from evosim.SELECTION_PRESETS.
+alleles:
+  - name: beneficial
+    selection: beneficial        # s = +0.01 (lactase persistence, Bersaglieri et al. 2004)
+    initial_frequency: 0.1
+  - name: neutral
+    selection: neutral           # s = 0
+    initial_frequency: 0.1
+  - name: deleterious
+    selection: deleterious       # s = -0.01 (Boyko et al. 2008)
+    initial_frequency: 0.1

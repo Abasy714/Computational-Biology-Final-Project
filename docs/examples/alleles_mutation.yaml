@@ -1,0 +1,16 @@
+# Mutation and allele introduction.
+# - "recurrent" is created only by mutation from the wild type (it starts with
+#   0 copies) and mutates back; its frequency approaches mu_f / (mu_f + mu_b).
+# - "sweep" appears as 10 new copies at generation 100 and is strongly
+#   beneficial; it can still be lost by drift while rare, otherwise it sweeps.
+#   (A single copy is fixed with probability of only about 2s = 0.1.)
+alleles:
+  - name: recurrent
+    selection: 0.0
+    initial_count: 0
+    mutation_from_wildtype: 0.002   # wild type -> recurrent
+    mutation_to_wildtype: 0.008     # recurrent -> wild type (equilibrium 0.2)
+  - name: sweep
+    selection: strongly_beneficial  # s = +0.05
+    start_generation: 100
+    initial_count: 10
