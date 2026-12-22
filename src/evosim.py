@@ -5,7 +5,6 @@ from pathlib import Path
 
 import matplotlib
 
-# these imports also let you write `import evosim` and call evosim.wright_fisher(...) etc.
 from alleles import SELECTION_PRESETS, Allele, load_alleles, plot_simulation, simulate_alleles
 from demography import DemesModel, simulate_demography
 from wright_fisher import plot_fixed, wright_fisher
@@ -68,7 +67,6 @@ def save_outputs(result, out, prefix, plot=None):
 
 
 def run_everything(seed=1, out="results"):
-    # what `python main.py` does with no command: example runs with seed 1
     print("=== Wright-Fisher drift, N = 100, p0 = 0.5 ===")
     result = wright_fisher(N=100, p0=0.5, generations=200, replicates=10, seed=seed)
     save_outputs(result, out, "fixed", plot_fixed)
@@ -96,7 +94,7 @@ def main(argv=None):
     args = build_parser().parse_args(argv)
     show = getattr(args, "show", False) or args.command is None
     if not show:
-        matplotlib.use("Agg")  # just save the plots, no windows
+        matplotlib.use("Agg")  
     import matplotlib.pyplot as plt
 
     if args.command is None:

@@ -4,8 +4,6 @@ import warnings
 import demes
 import numpy as np
 
-# demes counts time backwards ("generations ago"), the simulation runs forwards.
-# with T = the oldest event in the file, generation g of the simulation is time T - g.
 
 
 def is_alive(deme, time):
@@ -49,7 +47,6 @@ class DemesModel:
         self.n_generations = self.T
 
     def oldest_event(self):
-        # the oldest finite time in the file (deme starts, epoch ends, migrations, pulses)
         times = [0.0]
         for d in self.demes:
             times.append(d.start_time)
@@ -63,7 +60,6 @@ class DemesModel:
         return float(self.T - gen)
 
     def sizes(self, gen):
-        # size of every population in generation gen (0 if it doesn't exist)
         time = self.T - gen
         sizes = np.zeros(len(self.demes))
         for i, d in enumerate(self.demes):
@@ -76,13 +72,11 @@ class DemesModel:
         return sizes
 
     def mixing(self, gen):
-        # mixing[i, j] = fraction of population i's parents that come from population j
         time = self.T - gen
         parent_time = time + 1
         n = len(self.demes)
 
-        # 1. ancestry: a population that already existed is its own parent,
-        #    a new one (split / merge) takes its parents from its ancestors
+        # 1. ancestry
         ancestry = np.zeros((n, n))
         for i, d in enumerate(self.demes):
             if not is_alive(d, time):
@@ -98,7 +92,7 @@ class DemesModel:
                     raise ValueError(f"ancestor {ancestor} of {d.name} does not exist at time {parent_time}")
                 ancestry[i, a] += proportion
 
-        # 2. pulses: a one-off move of a fraction of the parents
+        # 2. pulses
         for pulse in self.graph.pulses:
             if not time < pulse.time <= parent_time:
                 continue
@@ -108,7 +102,7 @@ class DemesModel:
                 row[self.deme_names.index(source)] += proportion
             ancestry[dest] = row
 
-        # 3. continuous migration: rate m from source into dest every generation
+        # 3. continuous migration
         migration = np.eye(n)
         for m in self.graph.migrations:
             if m.end_time <= time < m.start_time:
@@ -141,7 +135,6 @@ class DemesModel:
 
 
 def simulate_demography(demes_file, alleles=None, replicates=1, seed=None, ploidy=2, start_time=None):
-    # run the demography from a demes file (a file name or a DemesModel)
     from alleles import Allele, simulate
 
     if isinstance(demes_file, DemesModel):

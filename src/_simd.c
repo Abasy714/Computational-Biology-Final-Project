@@ -4,7 +4,7 @@
 #include <limits.h>
 #include <string.h>
 
-/* Keep the SIMD code x86-only. */
+
 #if defined(__x86_64__) || defined(_M_X64) || defined(__i386__) || defined(_M_IX86)
 #define HAVE_X86 1
 #include <immintrin.h>
@@ -20,7 +20,6 @@
 
 #define GOLDEN 0x9E3779B9u
 
-/* MurmurHash3 finalizer, shared with the NumPy sampler. */
 static uint32_t mix32(uint32_t x)
 {
     x ^= x >> 16;

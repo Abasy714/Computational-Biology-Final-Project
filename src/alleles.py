@@ -9,7 +9,7 @@ from wright_fisher import new_seed
 
 WILDTYPE = "wildtype"
 
-# selection coefficients s (fitness = 1 + s), sources are in docs/02
+
 SELECTION_PRESETS = {
     "strongly_beneficial": 0.05,
     "beneficial": 0.01,
@@ -21,7 +21,6 @@ SELECTION_PRESETS = {
 
 
 def selection_value(value):
-    # accepts a preset name like "beneficial" or a plain number
     if value in SELECTION_PRESETS:
         return SELECTION_PRESETS[value]
     try:
@@ -39,7 +38,7 @@ class Allele:
         self.name = name
         self.s = selection_value(s)
         self.start_generation = int(start_generation)
-        self.population = population  # None means the first population
+        self.population = population  
         self.initial_frequency = None if initial_frequency is None else float(initial_frequency)
         self.initial_count = None if initial_count is None else int(initial_count)
         self.mutation_from_wildtype = float(mutation_from_wildtype)
@@ -55,7 +54,7 @@ class Allele:
             raise ValueError(f"{name}: mutation rates must be between 0 and 1")
 
     def start_copies(self, total_copies):
-        # how many copies the allele starts with (one copy if nothing is given)
+        
         if self.initial_frequency is not None:
             return round(self.initial_frequency * total_copies)
         if self.initial_count is not None:
@@ -82,7 +81,6 @@ def load_alleles(path):
 
 
 def mutation_matrix(alleles, gen):
-    # row i = where copies of allele i end up after mutation (index 0 is the wild type)
     n = len(alleles) + 1
     matrix = np.zeros((n, n))
     for i, allele in enumerate(alleles, start=1):
@@ -99,7 +97,7 @@ def mutation_matrix(alleles, gen):
 
 
 class SinglePopulation:
-    # a "demography" with one population of fixed size, used by simulate_alleles
+    # a "demography" with one population of fixed size
     def __init__(self, N, generations, name="pop0"):
         if N < 1 or generations < 0:
             raise ValueError("need N >= 1 and generations >= 0")
@@ -130,7 +128,7 @@ class SimulationResult:
         self.replicates = freqs.shape[1]
 
     def mean_frequency(self):
-        # mean over replicates (NaN where a population doesn't exist yet)
+        # mean over replicates 
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", RuntimeWarning)
             return np.nanmean(self.freqs, axis=1)
@@ -167,13 +165,11 @@ class SimulationResult:
 
 
 def gene_copies(sizes, ploidy):
-    # population sizes -> whole numbers of gene copies (at least 1 if the population exists)
     copies = [0 if n <= 0 else max(1, round(ploidy * n)) for n in sizes]
     return np.array(copies)
 
 
 def add_new_alleles(counts, copies, alleles, names, gen):
-    # alleles that start this generation replace some wild-type copies
     for a, allele in enumerate(alleles, start=1):
         if allele.start_generation != gen:
             continue
@@ -194,9 +190,7 @@ def save_freqs(freqs_now, counts, copies):
             freqs_now[:, d, :] = counts[:, d, :] / n
 
 
-def simulate(model, alleles=None, replicates=1, seed=None, ploidy=2):
-    # model gives the population sizes and who descends from whom each generation:
-    # SinglePopulation for one population, DemesModel for a demes file
+def simulate(model, alleles=None, replicates=1, seed=None, ploidy=2):    
     alleles = list(alleles or [])
     if seed is None:
         seed = new_seed()
@@ -211,13 +205,13 @@ def simulate(model, alleles=None, replicates=1, seed=None, ploidy=2):
 
     n_gens = model.n_generations
     n_pops = len(names)
-    n_alleles = len(alleles) + 1  # +1 for the wild type
+    n_alleles = len(alleles) + 1  
     fitness = np.array([1.0] + [1 + allele.s for allele in alleles])
 
     freqs = np.full((n_gens + 1, replicates, n_pops, n_alleles), np.nan)
     sizes = np.zeros((n_gens + 1, n_pops))
 
-    # generation 0: all wild type, then add the alleles that start at 0
+    
     sizes[0] = model.sizes(0)
     copies = gene_copies(sizes[0], ploidy)
     counts = np.zeros((replicates, n_pops, n_alleles), dtype=int)
@@ -251,7 +245,7 @@ def simulate(model, alleles=None, replicates=1, seed=None, ploidy=2):
                 # 3. mutation
                 pool = pool @ mutation
                 pool = pool / sum(pool)
-                # 4. drift: draw the new generation
+                # 4. drift
                 counts[rep, d] = rng.multinomial(copies[d], pool)
 
         add_new_alleles(counts, copies, alleles, names, gen)
@@ -267,7 +261,6 @@ def simulate_alleles(N, generations, alleles, replicates=1, seed=None, ploidy=2)
 
 
 def plot_simulation(result, path=None):
-    # one panel per population that exists at some point
     pops = [d for d in range(len(result.deme_names)) if max(result.sizes[:, d]) > 0]
     fig, axes = plt.subplots(len(pops), 1, figsize=(8, 2.6 * len(pops) + 0.6), sharex=True, squeeze=False)
     gens = range(result.generations + 1)
@@ -275,7 +268,6 @@ def plot_simulation(result, path=None):
     colours = plt.rcParams["axes.prop_cycle"].by_key()["color"]
 
     for ax, d in zip(axes[:, 0], pops):
-        # dots for populations that only last a generation or two
         alive_for = sum(result.sizes[:, d] > 0)
         marker = "o" if alive_for < 3 else None
         for a, name in enumerate(result.allele_names):

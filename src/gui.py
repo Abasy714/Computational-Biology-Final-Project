@@ -11,7 +11,7 @@ from alleles import load_alleles, plot_simulation, simulate_alleles
 from demography import simulate_demography
 from wright_fisher import plot_fixed, wright_fisher
 
-# one tab per part of the project: (field label, default value)
+
 TABS = {
     "Fixed size": [("N", "100"), ("p0", "0.5"), ("generations", "200"), ("replicates", "10"), ("seed", "1")],
     "Alleles": [("N", "1000"), ("generations", "300"), ("alleles file", ""), ("replicates", "10"), ("seed", "1")],
@@ -65,7 +65,6 @@ class App:
         return self.entries[tab_name][label].get().strip()
 
     def simulate(self, tab_name):
-        # read the fields of the open tab and run the matching function
         reps = int(self.value(tab_name, "replicates"))
         seed_text = self.value(tab_name, "seed")
         seed = int(seed_text) if seed_text else None

@@ -5,7 +5,7 @@ import numpy as np
 
 
 def new_seed():
-    # a random seed, printed later so the run can be repeated
+    # a random seed
     return int(np.random.SeedSequence().entropy % 2**32)
 
 
@@ -31,7 +31,7 @@ class FixedResult:
                 self.outcome.append("lost")
             else:
                 self.outcome.append("segregating")
-            # first generation where p hit 0 or 1 (None if it never did)
+            # first generation where p hit 0 or 1 
             hit = next((gen for gen, p in enumerate(path) if p in (0.0, 1.0)), None)
             self.end_generation.append(hit)
 
@@ -83,7 +83,7 @@ def plot_fixed(result, path=None):
     for rep in range(result.replicates):
         ax.plot(gens, result.freqs[:, rep], color=colours[result.outcome[rep]], alpha=0.6, lw=1)
 
-    # legend with how many replicates ended each way
+    
     for name, colour in colours.items():
         n = result.outcome.count(name)
         if n:
