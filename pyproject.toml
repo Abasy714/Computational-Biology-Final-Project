@@ -24,7 +24,7 @@ evosim-gui = "gui:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
-py-modules = ["evosim", "wright_fisher", "alleles", "demography", "gui"]
+py-modules = ["evosim", "wright_fisher", "alleles", "demography", "gui", "simd"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
