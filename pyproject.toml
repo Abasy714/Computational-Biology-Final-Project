@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "evosim"
+version = "1.0.0"
+description = "Wright-Fisher evolutionary simulator: drift, selection, mutation, migration and demes demographies"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+dependencies = [
+    "numpy>=1.22",
+    "matplotlib>=3.5",
+    "pyyaml>=5.4",
+    "demes>=0.2.2",
+]
+
+[project.scripts]
+evosim = "evosim:main"
+
+[project.gui-scripts]
+evosim-gui = "gui:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+py-modules = ["evosim", "wright_fisher", "alleles", "demography", "gui"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
