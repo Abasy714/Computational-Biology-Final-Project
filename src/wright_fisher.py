@@ -1,5 +1,6 @@
 import csv
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 
@@ -74,3 +75,28 @@ def wright_fisher(N, p0, generations, replicates=1, seed=None, ploidy=2):
 
     return FixedResult(freqs, N, ploidy, p0, seed)
 
+
+def plot_fixed(result, path=None):
+    colours = {"fixed": "tab:green", "lost": "tab:red", "segregating": "tab:gray"}
+    fig, ax = plt.subplots(figsize=(8, 4.5))
+    gens = range(result.generations + 1)
+    for rep in range(result.replicates):
+        ax.plot(gens, result.freqs[:, rep], color=colours[result.outcome[rep]], alpha=0.6, lw=1)
+
+    # legend with how many replicates ended each way
+    for name, colour in colours.items():
+        n = result.outcome.count(name)
+        if n:
+            ax.plot([], [], color=colour, label=f"{name} ({n})")
+
+    ax.set_xlim(0, result.generations)
+    ax.set_ylim(-0.02, 1.02)
+    ax.set_xlabel("generation")
+    ax.set_ylabel("allele frequency")
+    ax.set_title(f"Wright-Fisher drift: N={result.N}, p0={result.p0}, "
+                 f"{result.replicates} replicates (seed {result.seed})")
+    ax.legend(loc="best")
+    fig.tight_layout()
+    if path is not None:
+        fig.savefig(path, dpi=150)
+    return fig
